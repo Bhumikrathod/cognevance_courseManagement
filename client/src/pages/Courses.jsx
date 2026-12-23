@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { api } from "../api";
 import { useAuth } from "../AuthContext";
+import { categoryIcon, categoryStyle, totalMinutes } from "../ui";
+
 
 export default function Courses() {
     const { user, token } = useAuth();
     const navigate = useNavigate();
 
     const [courses, setCourses] = useState([]);
+    const [allCount, setAllCount] = useState({ courses: 0, lessons: 0 });
     const [categories, setCategories] = useState([]);
     const [q, setQ] = useState("");
     const [category, setCategory] = useState("");
@@ -16,10 +19,16 @@ export default function Courses() {
     const [message, setMessage] = useState("");
     const [loading, setLoading] = useState(true);
 
-    // Build the category dropdown once from all courses
+    // Build the category dropdown and hero numbers once from all courses
     useEffect(() => {
         api("/api/courses")
-            .then((d) => setCategories([...new Set(d.courses.map((c) => c.category))]))
+            .then((d) => {
+                setCategories([...new Set(d.courses.map((c) => c.category))]);
+                setAllCount({
+                    courses: d.courses.length,
+                    lessons: d.courses.reduce((sum, c) => sum + c.lessons.length, 0),
+                });
+            })
             .catch(() => { });
     }, []);
 
@@ -57,7 +66,7 @@ export default function Courses() {
         try {
             await api("/api/enrollments", { method: "POST", body: { courseId }, token });
             setEnrolledIds([...enrolledIds, courseId]);
-            setMessage("Enrolled successfully!");
+            setMessage("Enrolled successfully! Open My courses to start learning.");
         } catch (err) {
             setMessage(err.message);
         }
@@ -65,10 +74,28 @@ export default function Courses() {
 
     return (
         <>
-            <h1>Explore courses</h1>
+            {/* Hero banner */}
+            <section className="hero">
+                <div>
+                    <h1>Learn new skills, one lesson at a time</h1>
+                    <p>Join courses, track your progress and finish what you start.</p>
+                    {!user && (
+                        <div className="hero-actions">
+                            <Link className="btn light" to="/register">Get started free</Link>
+                            <Link className="btn ghost" to="/login">Log in</Link>
+                        </div>
+                    )}
+                    {user?.role === "student" && <Link className="btn light" to="/my-courses">Go to my courses</Link>}
+                    {user?.role === "admin" && <Link className="btn light" to="/admin">Open admin dashboard</Link>}
+                </div>
+                <div className="hero-stats">
+                    <div><strong>{allCount.courses}</strong><span>Courses</span></div>
+                    <div><strong>{allCount.lessons}</strong><span>Lessons</span></div>
+                </div>
+            </section>
 
             <div className="filters">
-                <input placeholder="Search courses..." value={q} onChange={(e) => setQ(e.target.value)} />
+                <input placeholder="🔍  Search courses..." value={q} onChange={(e) => setQ(e.target.value)} />
                 <select value={category} onChange={(e) => setCategory(e.target.value)}>
                     <option value="">All categories</option>
                     {categories.map((c) => <option key={c}>{c}</option>)}
@@ -87,16 +114,22 @@ export default function Courses() {
 
             <div className="grid">
                 {courses.map((c) => (
-                    <article className="card" key={c._id}>
-                        <span className="tag">{c.category} · {c.level}</span>
-                        <h3>{c.title}</h3>
-                        <p>{c.description}</p>
-                        <p className="meta">By {c.instructor} · {c.lessons.length} lessons</p>
-                        {user?.role === "admin" ? null : enrolledIds.includes(c._id) ? (
-                            <button className="btn" disabled>Enrolled ✓</button>
-                        ) : (
-                            <button className="btn" onClick={() => enroll(c._id)}>Enroll</button>
-                        )}
+                    <article className="card course" key={c._id}>
+                        <div className="thumb" style={categoryStyle(c.category)}>
+                            <span className="thumb-icon">{categoryIcon(c.category)}</span>
+                            <em className="badge">{c.level}</em>
+                        </div>
+                        <div className="card-body">
+                            <span className="tag">{c.category}</span>
+                            <h3><Link to={`/courses/${c._id}`}>{c.title}</Link></h3>
+                            <p>{c.description}</p>
+                            <p className="meta">By {c.instructor} · {c.lessons.length} lessons · {totalMinutes(c)} min</p>
+                            {user?.role === "admin" ? null : enrolledIds.includes(c._id) ? (
+                                <button className="btn" disabled>Enrolled ✓</button>
+                            ) : (
+                                <button className="btn" onClick={() => enroll(c._id)}>Enroll now</button>
+                            )}
+                        </div>
                     </article>
                 ))}
             </div>

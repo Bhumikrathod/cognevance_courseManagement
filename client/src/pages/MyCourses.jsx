@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api";
 import { useAuth } from "../AuthContext";
+import { categoryIcon, categoryStyle } from "../ui";
 
 export default function MyCourses() {
     const { token } = useAuth();
@@ -48,15 +49,21 @@ export default function MyCourses() {
 
             <div className="grid">
                 {items.map((i) => (
-                    <article className="card" key={i.id}>
-                        <span className="tag">{i.course.category} · {i.course.level}</span>
-                        <h3>{i.course.title}</h3>
-                        <div className="track"><div className="fill" style={{ width: `${i.progress.percent}%` }} /></div>
-                        <p className="meta">{i.progress.done} of {i.progress.total} lessons · {i.progress.percent}%</p>
-                        <Link className="btn" to={`/learn/${i.course._id}`}>
-                            {i.progress.percent === 100 ? "Review" : i.progress.done ? "Continue" : "Start"}
-                        </Link>
-                        <button className="link-btn" onClick={() => leave(i.course._id)}>Leave course</button>
+                    <article className="card course" key={i.id}>
+                        <div className="thumb" style={categoryStyle(i.course.category)}>
+                            <span className="thumb-icon">{categoryIcon(i.course.category)}</span>
+                            <em className="badge">{i.progress.percent === 100 ? "Completed ✓" : `${i.progress.percent}%`}</em>
+                        </div>
+                        <div className="card-body">
+                            <span className="tag">{i.course.category} · {i.course.level}</span>
+                            <h3>{i.course.title}</h3>
+                            <div className="track"><div className="fill" style={{ width: `${i.progress.percent}%` }} /></div>
+                            <p className="meta">{i.progress.done} of {i.progress.total} lessons completed</p>
+                            <Link className="btn" to={`/learn/${i.course._id}`}>
+                                {i.progress.percent === 100 ? "Review course" : i.progress.done ? "Continue learning" : "Start course"}
+                            </Link>
+                            <button className="link-btn" onClick={() => leave(i.course._id)}>Leave course</button>
+                        </div>
                     </article>
                 ))}
             </div>

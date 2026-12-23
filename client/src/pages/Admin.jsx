@@ -2,19 +2,20 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import { useAuth } from "../AuthContext";
+import AdminStats from "./AdminStats";
 
 const emptyForm = { title: "", description: "", category: "", level: "Beginner", instructor: "", lessonsText: "" };
 
-// Turns "Title | 10" lines into lesson objects, keeping ids of lessons that already exist
+// Turns "Title | 10 | video link" lines into lesson objects, keeping ids of lessons that already exist
 function parseLessons(text, existing = []) {
     return text
         .split("\n")
         .map((line) => line.trim())
         .filter(Boolean)
         .map((line) => {
-            const [title, mins] = line.split("|").map((s) => s.trim());
+            const [title, mins, videoUrl] = line.split("|").map((s) => s.trim());
             const old = existing.find((l) => l.title === title);
-            return { ...(old ? { _id: old._id } : {}), title, duration: Number(mins) || 10 };
+            return { ...(old ? { _id: old._id } : {}), title, duration: Number(mins) || 10, videoUrl: videoUrl || "" };
         });
 }
 
@@ -47,7 +48,9 @@ export default function Admin() {
             category: course.category,
             level: course.level,
             instructor: course.instructor,
-            lessonsText: course.lessons.map((l) => `${l.title} | ${l.duration}`).join("\n"),
+            lessonsText: course.lessons
+                .map((l) => `${l.title} | ${l.duration}${l.videoUrl ? ` | ${l.videoUrl}` : ""}`)
+                .join("\n"),
         });
         window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -98,6 +101,7 @@ export default function Admin() {
     return (
         <>
             <h1>Admin dashboard</h1>
+            <AdminStats refreshKey={courses.length} />
 
             <form className="admin-form" onSubmit={submit}>
                 <h2>{editing ? `Edit: ${editing.title}` : "Add a new course"}</h2>
@@ -115,7 +119,7 @@ export default function Admin() {
                 <textarea
                     name="lessonsText"
                     rows="5"
-                    placeholder={"Lessons, one per line: Title | minutes\nWhat is React? | 10\nComponents | 20"}
+                    placeholder={"Lessons, one per line: Title | minutes | YouTube link (optional)\nWhat is React? | 10 | https://www.youtube.com/watch?v=VIDEO_ID\nComponents | 20"}
                     value={form.lessonsText}
                     onChange={change}
                 />

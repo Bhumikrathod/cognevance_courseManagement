@@ -6,6 +6,8 @@ import Courses from "./pages/Courses";
 import Login from "./pages/Login";
 import MyCourses from "./pages/MyCourses";
 import Register from "./pages/Register";
+import Certificate from "./pages/Certificate";
+import CourseDetail from "./pages/CourseDetail";
 
 // Blocks a page unless the user is logged in (and has the right role, if one is given)
 function Protected({ children, role }) {
@@ -30,7 +32,9 @@ function Navbar() {
         {user?.role === "admin" && <Link to="/admin">Admin</Link>}
         {user ? (
           <>
-            <span className="hello">Hi, {user.name.split(" ")[0]} ({user.role})</span>
+            <span className="avatar" title={`${user.name} (${user.role})`}>
+              {user.name[0].toUpperCase()}
+            </span>
             <button
               className="btn small"
               onClick={() => {
@@ -64,9 +68,12 @@ export default function App() {
           <Route path="/my-courses" element={<Protected role="student"><MyCourses /></Protected>} />
           <Route path="/learn/:id" element={<Protected role="student"><CourseLearn /></Protected>} />
           <Route path="/admin" element={<Protected role="admin"><Admin /></Protected>} />
+          <Route path="/courses/:id" element={<CourseDetail />} />
+          <Route path="/certificate/:id" element={<Protected role="student"><Certificate /></Protected>} />
           <Route path="*" element={<p>Page not found.</p>} />
         </Routes>
       </main>
+      <footer>© {new Date().getFullYear()} LearnHub. Built with React, Express and MongoDB.</footer>
     </>
   );
 }
