@@ -47,6 +47,7 @@ router.get("/mine", protect, async (req, res) => {
             .filter((e) => e.course) // Skip enrollments whose course was deleted
             .map((e) => ({
                 id: e._id,
+                updatedAt: e.updatedAt, // Used as the completion date on the certificate
                 course: e.course,
                 completedLessons: e.completedLessons,
                 progress: getProgress(e.course, e.completedLessons),

@@ -1,13 +1,13 @@
 import { Link, Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 import Admin from "./pages/Admin";
+import Certificate from "./pages/Certificate";
+import CourseDetail from "./pages/CourseDetail";
 import CourseLearn from "./pages/CourseLearn";
 import Courses from "./pages/Courses";
 import Login from "./pages/Login";
 import MyCourses from "./pages/MyCourses";
 import Register from "./pages/Register";
-import Certificate from "./pages/Certificate";
-import CourseDetail from "./pages/CourseDetail";
 
 // Blocks a page unless the user is logged in (and has the right role, if one is given)
 function Protected({ children, role }) {
@@ -63,13 +63,13 @@ export default function App() {
       <main>
         <Routes>
           <Route path="/" element={<Courses />} />
+          <Route path="/course/:id" element={<CourseDetail />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/my-courses" element={<Protected role="student"><MyCourses /></Protected>} />
           <Route path="/learn/:id" element={<Protected role="student"><CourseLearn /></Protected>} />
-          <Route path="/admin" element={<Protected role="admin"><Admin /></Protected>} />
-          <Route path="/courses/:id" element={<CourseDetail />} />
           <Route path="/certificate/:id" element={<Protected role="student"><Certificate /></Protected>} />
+          <Route path="/admin" element={<Protected role="admin"><Admin /></Protected>} />
           <Route path="*" element={<p>Page not found.</p>} />
         </Routes>
       </main>
