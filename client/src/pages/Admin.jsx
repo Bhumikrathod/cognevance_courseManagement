@@ -136,10 +136,10 @@ export default function Admin() {
                     <tbody>
                         {courses.map((c) => (
                             <tr key={c._id}>
-                                <td>{c.title}</td>
-                                <td>{c.category}</td>
-                                <td>{c.level}</td>
-                                <td>{c.lessons.length}</td>
+                                <td data-label="Title">{c.title}</td>
+                                <td data-label="Category">{c.category}</td>
+                                <td data-label="Level">{c.level}</td>
+                                <td data-label="Lessons">{c.lessons.length}</td>
                                 <td className="actions">
                                     <button className="link-btn" onClick={() => startEdit(c)}>Edit</button>
                                     <button className="link-btn danger" onClick={() => remove(c)}>Delete</button>
